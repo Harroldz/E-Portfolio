@@ -6,4 +6,3 @@
 
 // find a balance between functionality and techinical prowess showing through site interactions
 
-
