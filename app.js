@@ -94,6 +94,120 @@ function renderProfile(user) {
 
 }
 
+
+// Repository DOM Elements
+
+const githubRepositories = document.querySelector("#github-repositories");
+const repositoriesStatus = document.querySelector("#repositories-status");
+
+// Fetch GitHub Repositories
+
+function fetchRepositories() {
+
+    repositoriesStatus.textContent = "Loading repositories...";
+
+    fetch(`${apiURL}/repos?per_page=100`)
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error(`Request failed: ${response.status}`);
+            }
+
+            return response.json();
+
+        })
+
+        .then(repositories => {
+
+            console.log(repositories);
+
+            repositoriesStatus.textContent = "";
+
+            renderRepositories(repositories);
+
+        })
+
+        .catch(error => {
+
+            repositoriesStatus.textContent = "Unable to load repositories.";
+
+            console.error(error.message);
+
+        });
+
+}
+
+// Render GitHub Repositories
+
+function renderRepositories(repositories) {
+
+    githubRepositories.textContent = "";
+
+    const sortedRepositories = repositories
+
+        .filter(repo => !repo.fork)
+
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+
+    if (sortedRepositories.length === 0) {
+
+        repositoriesStatus.textContent = "No repositories found.";
+
+        return;
+
+    }
+
+    sortedRepositories.forEach(repo => {
+
+        githubRepositories.appendChild(createRepositoryCard(repo));
+
+    });
+
+}
+
+// Create Repository Card
+
+function createRepositoryCard(repo) {
+
+    const { name, description, language,
+        stargazers_count, updated_at, html_url } = repo;
+
+    const card = document.createElement("div");
+    card.classList.add("repository-card");
+
+    const heading = document.createElement("h4");
+    heading.textContent = name;
+
+    const details = document.createElement("p");
+    details.textContent = description || "No description available.";
+    details.classList.add("repository-description");
+
+    const stats = document.createElement("p");
+    stats.classList.add("repository-stats");
+    stats.textContent = `${language || "Not specified"} | Stars: ${stargazers_count}`;
+
+    const updated = document.createElement("p");
+    updated.classList.add("repository-date");
+    updated.textContent = `Updated: ${new Date(updated_at).toLocaleDateString()}`;
+
+    const link = document.createElement("a");
+    link.textContent = "View Repository";
+    link.href = html_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    card.appendChild(heading);
+    card.appendChild(details);
+    card.appendChild(stats);
+    card.appendChild(updated);
+    card.appendChild(link);
+
+    return card;
+
+}
+
 // Initialize GitHub Integration
 
 fetchProfile();
+fetchRepositories();

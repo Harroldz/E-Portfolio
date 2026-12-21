@@ -258,3 +258,68 @@ footer {
 .github-profile-info a:hover {
     text-decoration: underline;
 }
+
+
+/* GitHub Repository Grid */
+
+.repository-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+    max-width: 1200px;
+}
+
+#repositories-status {
+    color: var(--secondary-text);
+}
+
+/* Repository Cards */
+
+.repository-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--secondary-background);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 25px;
+    gap: 15px;
+    overflow-wrap: anywhere;
+    transition: border-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.repository-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.1);
+}
+
+.repository-card h4 {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+.repository-description {
+    color: var(--secondary-text);
+    flex-grow: 1;
+}
+
+.repository-stats {
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.repository-date {
+    color: var(--secondary-text);
+    font-size: 0.85rem;
+}
+
+.repository-card a {
+    color: var(--primary-color);
+    text-decoration: none;
+    border-top: 1px solid var(--border-color);
+    padding-top: 15px;
+}
+
+.repository-card a:hover {
+    text-decoration: underline;
+}
