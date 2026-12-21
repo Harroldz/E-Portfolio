@@ -61,9 +61,6 @@ nav a:hover {
 
 /* Hero Section */
 
-
-/* Hero Section */
-
 #home {
     min-height: 85vh;
     display: flex;
@@ -144,11 +141,16 @@ nav a:hover {
 /* Terminal Cursor */
 
 .cursor {
-    animation: blink 1s step-end infinite;
+    display: inline-block;
+    animation: blink 1s infinite;
 }
 
 @keyframes blink {
-    50% {
+    0%, 49% {
+        opacity: 1;
+    }
+
+    50%, 100% {
         opacity: 0;
     }
 }
@@ -193,4 +195,66 @@ footer {
     padding: 25px;
     background-color: var(--secondary-background);
     color: var(--secondary-text);
+}
+
+/* GitHub Section */
+
+.section-description {
+    color: var(--secondary-text);
+    margin-bottom: 25px;
+    max-width: 900px;
+}
+
+#github-status {
+    color: var(--secondary-text);
+}
+
+#github > h3 {
+    color: var(--primary-color);
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+/* GitHub Profile Card */
+
+.github-profile-card {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 30px;
+    background-color: var(--secondary-background);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    max-width: 1000px;
+}
+
+.github-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-color);
+}
+
+.github-profile-info h3 {
+    color: var(--text-color);
+    font-size: 1.5rem;
+}
+
+.github-profile-info p {
+    color: var(--secondary-text);
+    margin-bottom: 10px;
+}
+
+.github-profile-info .github-stats {
+    color: var(--text-color);
+}
+
+.github-profile-info a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.github-profile-info a:hover {
+    text-decoration: underline;
 }
