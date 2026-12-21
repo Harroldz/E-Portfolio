@@ -370,6 +370,22 @@ const clearDraftButton = document.querySelector("#clear-draft");
 
 const draftKey = "portfolioContactDraft";
 
+// EmailJS Configuration
+
+const emailServiceID = "service_yh1mf7c";
+const emailTemplateID = "template_3pmiy41";
+const emailPublicKey = "btAwO-CAsRCTy1u56";
+
+emailjs.init({
+    publicKey: emailPublicKey
+});
+
+const sendMessageButton = contactForm.querySelector(
+    'button[type="submit"]'
+);
+
+let isSending = false;
+
 // Save Contact Draft
 
 function saveDraft() {
@@ -385,11 +401,13 @@ function saveDraft() {
 
         localStorage.setItem(draftKey, JSON.stringify(draft));
 
-        contactStatus.textContent = "Draft saved locally.";
+        contactStatus.style.color = "var(--primary-color)";
+        contactStatus.textContent = "> DRAFT SAVED LOCALLY.";
 
     } catch (error) {
 
-        contactStatus.textContent = "Unable to save draft locally.";
+        contactStatus.style.color = "#ff4d4d";
+        contactStatus.textContent = "> UNABLE TO SAVE DRAFT.";
 
     }
 
@@ -403,22 +421,24 @@ function loadDraft() {
 
         const savedDraft = localStorage.getItem(draftKey);
 
-        if (!savedDraft) {
-            return;
+        if (savedDraft) {
+
+            const draft = JSON.parse(savedDraft);
+
+            contactName.value = draft.name || "";
+            contactCompany.value = draft.company || "";
+            contactEmail.value = draft.email || "";
+            contactMessage.value = draft.message || "";
+
+            contactStatus.style.color = "var(--primary-color)";
+            contactStatus.textContent = "> PREVIOUS DRAFT RESTORED.";
+
         }
-
-        const draft = JSON.parse(savedDraft);
-
-        contactName.value = draft.name || "";
-        contactCompany.value = draft.company || "";
-        contactEmail.value = draft.email || "";
-        contactMessage.value = draft.message || "";
-
-        contactStatus.textContent = "Previous draft restored.";
 
     } catch (error) {
 
-        contactStatus.textContent = "Unable to restore draft.";
+        contactStatus.style.color = "#ff4d4d";
+        contactStatus.textContent = "> UNABLE TO RESTORE DRAFT.";
 
     }
 
@@ -434,11 +454,13 @@ function clearDraft() {
 
         localStorage.removeItem(draftKey);
 
-        contactStatus.textContent = "Draft cleared.";
+        contactStatus.style.color = "var(--primary-color)";
+        contactStatus.textContent = "> DRAFT CLEARED.";
 
     } catch (error) {
 
-        contactStatus.textContent = "Unable to remove saved draft.";
+        contactStatus.style.color = "#ff4d4d";
+        contactStatus.textContent = "> UNABLE TO CLEAR DRAFT.";
 
     }
 
@@ -450,16 +472,65 @@ contactForm.addEventListener("input", saveDraft);
 
 clearDraftButton.addEventListener("click", clearDraft);
 
+
+
+// Send Contact Message
+
 contactForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    saveDraft();
+    if (isSending) {
+        return;
+    }
 
-    contactStatus.textContent =
-        "Email delivery is not configured yet. Your message has not been sent.";
+    isSending = true;
+
+    sendMessageButton.disabled = true;
+    clearDraftButton.disabled = true;
+    sendMessageButton.textContent = "Sending...";
+
+    contactStatus.style.color = "var(--primary-color)";
+    contactStatus.textContent = "> TRANSMITTING MESSAGE...";
+
+    emailjs.sendForm(
+        emailServiceID,
+        emailTemplateID,
+        contactForm
+    )
+
+        .then(() => {
+
+            clearDraft();
+
+            contactStatus.style.color = "var(--primary-color)";
+            contactStatus.textContent =
+                "> MESSAGE SENT SUCCESSFULLY.";
+
+        })
+
+        .catch(error => {
+
+            contactStatus.style.color = "#ff4d4d";
+            contactStatus.textContent =
+                "> TRANSMISSION FAILED. Please try again.";
+
+            console.error("EmailJS Error:", error);
+
+        })
+
+        .finally(() => {
+
+            isSending = false;
+
+            sendMessageButton.disabled = false;
+            clearDraftButton.disabled = false;
+            sendMessageButton.textContent = "Send Message";
+
+        });
 
 });
+
 
 // Restore Draft on Page Load
 

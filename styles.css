@@ -587,4 +587,32 @@ footer {
 
 }
 
+/* Contact Form Submission State */
+
+.form-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Maintain Matrix theme during browser autofill */
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #080b08 inset;
+    -webkit-text-fill-color: var(--text-color);
+    caret-color: var(--primary-color);
+}
+
+/* Contact Terminal Status */
+
+#contact-status {
+    color: var(--primary-color);
+    font-family: monospace;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    min-height: 20px;
+}
 
