@@ -99,9 +99,11 @@
 
     <div id="github-repositories" class="repository-grid"></div>
 
-    <h3>Recent Development Activity</h3>
+   <h3>Recent Development Activity</h3>
 
-    <div id="github-activity"></div>
+    <p id="activity-status" role="status"></p>
+
+    <div id="github-activity" class="activity-feed"></div>
 
 </section>
 
@@ -111,16 +113,167 @@
             <h2>Technical Skills</h2>
         </section>
 
-        <!-- Contact Section -->
-        <section id="contact">
-            <h2>Contact Me</h2>
-        </section>
+
+<!-- Contact Section -->
+<section id="contact">
+
+    <h2>06. Contact Me</h2>
+
+    <p class="section-description">
+        Interested in working together? Let's connect.
+    </p>
+
+    <div class="contact-layout">
+
+        <!-- Contact Form -->
+
+        <form id="contact-form">
+
+            <div class="form-group">
+
+                <label for="contact-name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    placeholder="Enter your name"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="contact-company">Company</label>
+
+                <input
+                    type="text"
+                    id="contact-company"
+                    name="company"
+                    placeholder="Enter company name"
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="contact-email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="contact-message">Message</label>
+
+                <textarea
+                    id="contact-message"
+                    name="message"
+                    placeholder="Enter your message..."
+                    rows="6"
+                    required
+                ></textarea>
+
+            </div>
+
+            <div class="form-buttons">
+
+                <button type="submit" class="btn btn-primary">
+                    Send Message
+                </button>
+
+                <button type="button" id="clear-draft" class="btn btn-secondary">
+                    Clear Draft
+                </button>
+
+            </div>
+
+            <p id="contact-status" role="status"></p>
+
+            <p class="draft-notice">
+                Drafts are automatically saved in your browser.
+                Use Clear Draft to remove saved information.
+            </p>
+
+        </form>
+
+        <!-- Digital Business Card -->
+
+        <div class="business-card-container">
+
+            <div class="business-card">
+
+                <div class="business-avatar">
+                    <span>HZ</span>
+                </div>
+
+                <h3>Harry Zekkas</h3>
+
+                <p class="business-title">
+                    Software Engineering
+                    <br>
+                    Cybersecurity | Artificial Intelligence
+                </p>
+
+                <div class="business-divider"></div>
+
+                <p class="business-location">
+                    New York City, NY
+                </p>
+
+                <div class="business-socials">
+
+                    <a
+                        href="https://github.com/Harroldz"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub
+                    </a>
+
+                    <a
+                        href="https://www.linkedin.com/in/harry-zekkas-ab7244247/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        LinkedIn
+                    </a>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                id="download-contact"
+                class="btn btn-secondary"
+            >
+                Save Contact Card
+            </button>
+
+            <p class="business-caption">
+                Direct professional connections
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
 
     </main>
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2026 Your Name. All rights reserved.</p>
+        <p>&copy; 2027 Harry Zekkas. All rights reserved.</p>
     </footer>
 
     <script src="app.js"></script>

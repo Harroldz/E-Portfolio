@@ -207,7 +207,307 @@ function createRepositoryCard(repo) {
 
 }
 
+
+// Activity DOM Elements
+
+const githubActivity = document.querySelector("#github-activity");
+const activityStatus = document.querySelector("#activity-status");
+
+// Fetch GitHub Activity
+
+function fetchActivity() {
+
+    activityStatus.textContent = "Loading recent activity...";
+
+    fetch(`${apiURL}/events/public?per_page=30`)
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error(`Request failed: ${response.status}`);
+            }
+
+            return response.json();
+
+        })
+
+        .then(events => {
+
+            console.log(events);
+
+            activityStatus.textContent = "";
+
+            renderActivity(events);
+
+        })
+
+        .catch(error => {
+
+            activityStatus.textContent = "Unable to load recent activity.";
+
+            console.error(error.message);
+
+        });
+
+}
+
+// Render GitHub Activity
+
+function renderActivity(events) {
+
+    githubActivity.textContent = "";
+
+    const recentEvents = events
+
+        .filter(event =>
+            event.type === "PushEvent" ||
+            event.type === "CreateEvent" ||
+            event.type === "PullRequestEvent" ||
+            event.type === "IssuesEvent"
+        )
+
+        .slice(0, 10);
+
+    if (recentEvents.length === 0) {
+
+        activityStatus.textContent = "No recent public development activity.";
+
+        return;
+
+    }
+
+    recentEvents.forEach(event => {
+
+        githubActivity.appendChild(createActivityCard(event));
+
+    });
+
+}
+
+// Determine Event Description
+
+function getActivityDescription(event) {
+
+    if (event.type === "PushEvent") {
+        return "Pushed commits";
+    }
+
+    if (event.type === "CreateEvent") {
+        return `Created a ${event.payload.ref_type || "resource"}`;
+    }
+
+    if (event.type === "PullRequestEvent") {
+        return `Pull request: ${event.payload.action}`;
+    }
+
+    if (event.type === "IssuesEvent") {
+        return `Issue: ${event.payload.action}`;
+    }
+
+    return "GitHub activity";
+
+}
+
+// Create Activity Card
+
+function createActivityCard(event) {
+
+    const { repo, created_at } = event;
+
+    const card = document.createElement("div");
+    card.classList.add("activity-card");
+
+    const indicator = document.createElement("span");
+    indicator.classList.add("activity-indicator");
+    indicator.textContent = ">";
+
+    const content = document.createElement("div");
+    content.classList.add("activity-content");
+
+    const action = document.createElement("h4");
+    action.textContent = getActivityDescription(event);
+
+    const repository = document.createElement("a");
+    repository.textContent = repo.name;
+    repository.href = `https://github.com/${repo.name}`;
+    repository.target = "_blank";
+    repository.rel = "noopener noreferrer";
+
+    const date = document.createElement("p");
+    date.classList.add("activity-date");
+
+    date.textContent = new Date(created_at).toLocaleString();
+
+    content.appendChild(action);
+    content.appendChild(repository);
+    content.appendChild(date);
+
+    card.appendChild(indicator);
+    card.appendChild(content);
+
+    return card;
+
+}
+
 // Initialize GitHub Integration
 
 fetchProfile();
 fetchRepositories();
+fetchActivity();
+
+
+// Contact Form DOM Elements
+
+const contactForm = document.querySelector("#contact-form");
+const contactName = document.querySelector("#contact-name");
+const contactCompany = document.querySelector("#contact-company");
+const contactEmail = document.querySelector("#contact-email");
+const contactMessage = document.querySelector("#contact-message");
+const contactStatus = document.querySelector("#contact-status");
+const clearDraftButton = document.querySelector("#clear-draft");
+
+// LocalStorage Configuration
+
+const draftKey = "portfolioContactDraft";
+
+// Save Contact Draft
+
+function saveDraft() {
+
+    const draft = {
+        name: contactName.value,
+        company: contactCompany.value,
+        email: contactEmail.value,
+        message: contactMessage.value
+    };
+
+    try {
+
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+
+        contactStatus.textContent = "Draft saved locally.";
+
+    } catch (error) {
+
+        contactStatus.textContent = "Unable to save draft locally.";
+
+    }
+
+}
+
+// Load Contact Draft
+
+function loadDraft() {
+
+    try {
+
+        const savedDraft = localStorage.getItem(draftKey);
+
+        if (!savedDraft) {
+            return;
+        }
+
+        const draft = JSON.parse(savedDraft);
+
+        contactName.value = draft.name || "";
+        contactCompany.value = draft.company || "";
+        contactEmail.value = draft.email || "";
+        contactMessage.value = draft.message || "";
+
+        contactStatus.textContent = "Previous draft restored.";
+
+    } catch (error) {
+
+        contactStatus.textContent = "Unable to restore draft.";
+
+    }
+
+}
+
+// Clear Contact Draft
+
+function clearDraft() {
+
+    contactForm.reset();
+
+    try {
+
+        localStorage.removeItem(draftKey);
+
+        contactStatus.textContent = "Draft cleared.";
+
+    } catch (error) {
+
+        contactStatus.textContent = "Unable to remove saved draft.";
+
+    }
+
+}
+
+// Contact Form Event Listeners
+
+contactForm.addEventListener("input", saveDraft);
+
+clearDraftButton.addEventListener("click", clearDraft);
+
+contactForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    saveDraft();
+
+    contactStatus.textContent =
+        "Email delivery is not configured yet. Your message has not been sent.";
+
+});
+
+// Restore Draft on Page Load
+
+loadDraft();
+
+
+// Digital Business Card
+
+const downloadContactButton = document.querySelector("#download-contact");
+
+// Download Contact Information
+
+function downloadContactCard() {
+
+    const vCard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:Zekkas;Harry;;;",
+        "FN:Harry Zekkas",
+        "ADR:;;New York City;New York;;;United States",
+        "URL:https://github.com/Harroldz",
+        "NOTE:LinkedIn - https://www.linkedin.com/in/harry-zekkas-ab7244247/",
+        "END:VCARD"
+    ].join("\r\n") + "\r\n";
+
+    const file = new Blob([vCard], {
+        type: "text/vcard;charset=utf-8"
+    });
+
+    const fileURL = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+
+    link.href = fileURL;
+    link.download = "Harry-Zekkas.vcf";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(fileURL);
+    }, 1000);
+
+}
+
+// Business Card Event Listener
+
+downloadContactButton.addEventListener("click", downloadContactCard);
