@@ -1,7 +1,105 @@
-/* need to figure out what I wish to explore with css for E-portfolio */
 
-/* ideas include, stylish intro to site upon entering, tech/professional aesthetic */
+/* Color Palette */
 
-/* format will be made to be professionally appealing in order for hiring managers to have clear readability */
+:root {
+    --background-color: #050805;
+    --secondary-background: #0b100d;
+    --primary-color: #00ff41;
+    --text-color: #e0e0e0;
+    --secondary-text: #a0a0a0;
+    --border-color: #21492c;
+}
 
+/* Global Reset */
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: "Courier New", monospace;
+    line-height: 1.6;
+}
+
+/* Header and Navigation */
+
+header {
+    background-color: var(--secondary-background);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 20px;
+}
+
+nav a {
+    color: var(--text-color);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: var(--primary-color);
+}
+
+/* Hero Section */
+
+#home {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+#home h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--primary-color);
+    text-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+}
+
+#home p {
+    font-size: 1.1rem;
+    color: var(--secondary-text);
+    margin-top: 15px;
+}
+
+/* General Sections */
+
+section {
+    padding: 80px 10%;
+    border-bottom: 1px solid var(--border-color);
+}
+
+section h2 {
+    color: var(--primary-color);
+    font-size: 2rem;
+    margin-bottom: 25px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background-color: var(--secondary-background);
+    color: var(--secondary-text);
+}
