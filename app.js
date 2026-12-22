@@ -8,6 +8,89 @@ const apiURL = `https://api.github.com/users/${username}`;
 const githubStatus = document.querySelector("#github-status");
 const githubProfile = document.querySelector("#github-profile");
 
+// Featured Projects
+
+const featuredProjects = [
+    {
+        id: 1,
+        title: "Scholarly Insights",
+        category: "Full-Stack Web Application",
+        description: "A research platform that allows users to search, browse and discuss scholarly articles using the arXiv API.",
+        technologies: ["Python", "FastAPI", "JavaScript", "SQLite"],
+        github: "https://github.com/dingmhhh/scholarly-insights",
+        demo: null,
+        status: "Completed"
+    },
+    {
+        id: 2,
+        title: "Matrix E-Portfolio",
+        category: "Interactive Web Application",
+        description: "A Matrix-inspired professional portfolio featuring dynamic GitHub integration, interactive animations and persistent user preferences.",
+        technologies: ["HTML", "CSS", "JavaScript", "REST API", "EmailJS"],
+        github: null,
+        demo: null,
+        status: "In Development"
+    }
+];
+
+
+// Create Featured Project Card
+
+function createProjectCard(project) {
+    const card = document.createElement("article");
+    card.classList.add("project-card");
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const category = document.createElement("p");
+    category.classList.add("project-category");
+    category.textContent = project.category;
+
+    const description = document.createElement("p");
+    description.classList.add("project-description");
+    description.textContent = project.description;
+
+    const technologies = document.createElement("div");
+    technologies.classList.add("project-technologies");
+
+    project.technologies.forEach(technology => {
+        const tag = document.createElement("span");
+        tag.classList.add("technology-tag");
+        tag.textContent = technology;
+
+        technologies.appendChild(tag);
+    });
+
+    const status = document.createElement("span");
+    status.classList.add("project-status");
+    status.textContent = project.status;
+
+    card.appendChild(title);
+    card.appendChild(category);
+    card.appendChild(description);
+    card.appendChild(technologies);
+    card.appendChild(status);
+
+    return card;
+}
+
+
+// Render Featured Projects
+
+function renderProjects() {
+    const container = document.querySelector("#featured-projects");
+
+    container.innerHTML = "";
+
+    featuredProjects.forEach(project => {
+        const card = createProjectCard(project);
+        container.appendChild(card);
+    });
+}
+
+renderProjects();
+
 // Fetch GitHub Profile
 
 function fetchProfile() {
