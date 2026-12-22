@@ -584,7 +584,6 @@ function downloadContactCard() {
 downloadContactButton.addEventListener("click", downloadContactCard);
 
 
-
 // =========================
 // Matrix Introduction
 // =========================
@@ -713,3 +712,149 @@ function startMatrixIntro() {
 skipIntroButton.addEventListener("click", endMatrixIntro);
 
 startMatrixIntro();
+
+
+// =========================
+// Hero Matrix Background
+// =========================
+
+const heroSection = document.querySelector("#home");
+
+const heroCanvas = document.querySelector(
+    "#hero-matrix-canvas"
+);
+
+const heroContext = heroCanvas.getContext("2d");
+
+const heroFontSize = 16;
+
+let heroColumns;
+let heroDrops = [];
+let heroInterval = null;
+
+
+// Resize Hero Canvas
+
+function resizeHeroMatrix() {
+
+    heroCanvas.width = heroSection.clientWidth;
+    heroCanvas.height = heroSection.clientHeight;
+
+    heroColumns = Math.ceil(
+        heroCanvas.width / heroFontSize
+    );
+
+    heroDrops = Array.from(
+        { length: heroColumns },
+        () => Math.random() *
+            (heroCanvas.height / heroFontSize)
+    );
+
+}
+
+
+// Draw Hero Matrix
+
+function drawHeroMatrix() {
+
+    heroContext.fillStyle = "rgba(5, 8, 5, 0.08)";
+
+    heroContext.fillRect(
+        0,
+        0,
+        heroCanvas.width,
+        heroCanvas.height
+    );
+
+    heroContext.font = `${heroFontSize}px monospace`;
+
+    heroDrops.forEach((drop, index) => {
+
+        const character = matrixCharacters[
+            Math.floor(
+                Math.random() * matrixCharacters.length
+            )
+        ];
+
+        const x = index * heroFontSize;
+        const y = drop * heroFontSize;
+
+        heroContext.fillStyle =
+            Math.random() > 0.97
+                ? "#baffca"
+                : "#00ff41";
+
+        heroContext.fillText(character, x, y);
+
+        if (
+            y > heroCanvas.height &&
+            Math.random() > 0.975
+        ) {
+            heroDrops[index] = 0;
+        }
+
+        heroDrops[index]++;
+
+    });
+
+}
+
+
+// Start Hero Animation
+
+function startHeroMatrix() {
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion || heroInterval !== null || !heroContext) {
+        return;
+    }
+
+    heroInterval = setInterval(drawHeroMatrix, 60);
+
+}
+
+
+// Stop Hero Animation
+
+function stopHeroMatrix() {
+
+    clearInterval(heroInterval);
+
+    heroInterval = null;
+
+}
+
+
+// Observe Hero Visibility
+
+const heroObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+            startHeroMatrix();
+
+        } else {
+
+            stopHeroMatrix();
+
+        }
+
+    });
+
+}, {
+    threshold: 0
+});
+
+
+// Initialize Hero Background
+
+resizeHeroMatrix();
+
+heroObserver.observe(heroSection);
+
+window.addEventListener("resize", resizeHeroMatrix);
