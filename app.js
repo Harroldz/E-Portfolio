@@ -582,3 +582,134 @@ function downloadContactCard() {
 // Business Card Event Listener
 
 downloadContactButton.addEventListener("click", downloadContactCard);
+
+
+
+// =========================
+// Matrix Introduction
+// =========================
+
+const matrixIntro = document.querySelector("#matrix-intro");
+const matrixCanvas = document.querySelector("#matrix-canvas");
+const skipIntroButton = document.querySelector("#skip-intro");
+
+const matrixContext = matrixCanvas.getContext("2d");
+
+const matrixCharacters =
+    "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789";
+
+const fontSize = 16;
+
+let columns;
+let drops = [];
+
+let matrixInterval;
+let introTimeout;
+
+function resizeMatrix() {
+
+    matrixCanvas.width = window.innerWidth;
+    matrixCanvas.height = window.innerHeight;
+
+    columns = Math.ceil(matrixCanvas.width / fontSize);
+
+    drops = Array.from(
+        { length: columns },
+        () => Math.random() * -100
+    );
+
+}
+
+function drawMatrix() {
+
+    matrixContext.fillStyle = "rgba(0, 0, 0, 0.08)";
+
+    matrixContext.fillRect(
+        0,
+        0,
+        matrixCanvas.width,
+        matrixCanvas.height
+    );
+
+    matrixContext.fillStyle = "#00ff41";
+    matrixContext.font = `${fontSize}px monospace`;
+
+    drops.forEach((drop, index) => {
+
+        const character = matrixCharacters[
+            Math.floor(Math.random() * matrixCharacters.length)
+        ];
+
+        const x = index * fontSize;
+        const y = drop * fontSize;
+
+        matrixContext.fillText(character, x, y);
+
+        if (
+            y > matrixCanvas.height &&
+            Math.random() > 0.975
+        ) {
+            drops[index] = 0;
+        }
+
+        drops[index]++;
+
+    });
+
+}
+
+function endMatrixIntro() {
+
+    matrixIntro.classList.remove("active");
+
+    clearInterval(matrixInterval);
+    clearTimeout(introTimeout);
+
+    matrixIntro.inert = true;
+    matrixIntro.setAttribute("aria-hidden", "true");
+
+    window.removeEventListener("resize", resizeMatrix);
+
+    try {
+        sessionStorage.setItem("matrixIntroPlayed", "true");
+    } catch (error) {
+        console.error("SessionStorage Error:", error);
+    }
+
+}
+
+function startMatrixIntro() {
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let introPlayed = false;
+
+    try {
+        introPlayed = sessionStorage.getItem("matrixIntroPlayed");
+    } catch (error) {
+        console.error("SessionStorage Error:", error);
+    }
+
+    if (reducedMotion || introPlayed || !matrixContext) {
+        return;
+    }
+
+    matrixIntro.inert = false;
+    matrixIntro.setAttribute("aria-hidden", "false");
+    matrixIntro.classList.add("active");
+
+    resizeMatrix();
+
+    matrixInterval = setInterval(drawMatrix, 40);
+
+    introTimeout = setTimeout(endMatrixIntro, 3000);
+
+    window.addEventListener("resize", resizeMatrix);
+
+}
+
+skipIntroButton.addEventListener("click", endMatrixIntro);
+
+startMatrixIntro();
