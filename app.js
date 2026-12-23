@@ -33,6 +33,73 @@ const featuredProjects = [
     }
 ];
 
+// Technical Skills
+
+const technicalSkills = [
+    {
+        id: 1,
+        category: "Programming & Development",
+        skills: ["Python", "JavaScript", "HTML", "CSS", "SQL", "FastAPI"]
+    },
+    {
+        id: 2,
+        category: "Cybersecurity",
+        skills: ["Network Security", "Incident Response", "Identity & Access Management", "Threat Modeling"]
+    },
+    {
+        id: 3,
+        category: "Tools & Technologies",
+        skills: ["Git", "GitHub", "Linux", "Wireshark", "REST APIs", "SQLite"]
+    },
+    {
+        id: 4,
+        category: "Infrastructure & Systems",
+        skills: ["Active Directory", "Windows", "Endpoint Management", "TCP/IP", "DNS", "DHCP"]
+    }
+];
+
+// Create Technical Skill Card
+
+function createSkillCard(category) {
+    const card = document.createElement("article");
+    card.classList.add("skill-card");
+
+    const title = document.createElement("h3");
+    title.textContent = category.category;
+
+    const skills = document.createElement("div");
+    skills.classList.add("skill-tags");
+
+    category.skills.forEach(skill => {
+        const tag = document.createElement("span");
+        tag.classList.add("technology-tag");
+        tag.textContent = skill;
+
+        skills.appendChild(tag);
+    });
+
+    card.appendChild(title);
+    card.appendChild(skills);
+
+    return card;
+}
+
+// Render Technical Skills
+
+function renderSkills() {
+    const container = document.querySelector("#technical-skills");
+
+    container.innerHTML = "";
+
+    technicalSkills.forEach(category => {
+        const card = createSkillCard(category);
+        container.appendChild(card);
+    });
+}
+
+renderSkills();
+
+
 
 // Create Featured Project Card
 
