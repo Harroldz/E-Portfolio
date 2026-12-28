@@ -384,21 +384,6 @@ footer {
     box-shadow: 0 0 25px rgba(0, 255, 65, 0.2);
 }
 
-.business-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100px;
-    height: 100px;
-    border: 2px solid var(--primary-color);
-    border-radius: 50%;
-    background-color: rgba(0, 255, 65, 0.05);
-    color: var(--primary-color);
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 25px;
-}
-
 .business-card h3 {
     color: var(--primary-color);
     font-size: 1.6rem;
@@ -926,6 +911,7 @@ input:-webkit-autofill:focus {
 }
 
 .business-avatar {
+    flex-shrink: 0;
     width: 140px;
     height: 140px;
     border: 2px solid var(--primary-color);
@@ -941,4 +927,11 @@ input:-webkit-autofill:focus {
     object-fit: cover;
     object-position: center;
     display: block;
+}
+
+/* Preserve error highlighting when an invalid field receives focus. */
+.form-group [aria-invalid="true"],
+.form-group [aria-invalid="true"]:focus {
+    border-color: #ff4d4d;
+    outline: 1px solid #ff4d4d;
 }

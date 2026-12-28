@@ -275,7 +275,6 @@ function fetchProfile() {
 
         .then(user => {
 
-            console.log(user);
 
             githubStatus.textContent = "";
 
