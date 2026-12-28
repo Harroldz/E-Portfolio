@@ -99,6 +99,92 @@ function renderSkills() {
 
 renderSkills();
 
+// Professional Experience
+
+const experiences = [
+    {
+        company: "NYC Department of Transportation",
+        role: "IT & Security Specialist",
+        type: "Full-time",
+        location: "New York, NY",
+        responsibilities: [
+            "Provide enterprise IT support and identity administration for 5,000+ employees.",
+            "Resolve 300+ technical and security incidents monthly.",
+            "Maintain a 98% incident resolution rate within 24 hours.",
+            "Develop standard operating procedures to improve troubleshooting and operational efficiency."
+        ],
+        technologies: [
+            "Active Directory",
+            "Windows",
+            "Networking",
+            "Incident Response",
+            "Endpoint Security"
+        ]
+    }
+];
+
+// Create Experience Card
+
+function createExperienceCard(experience) {
+    const card = document.createElement("article");
+    card.classList.add("experience-card");
+
+    const role = document.createElement("h3");
+    role.textContent = experience.role;
+
+    const company = document.createElement("p");
+    company.classList.add("experience-company");
+    company.textContent = experience.company;
+
+    const details = document.createElement("p");
+    details.classList.add("experience-details");
+    details.textContent = `${experience.type} | ${experience.location}`;
+
+    const responsibilities = document.createElement("ul");
+    responsibilities.classList.add("experience-responsibilities");
+
+    experience.responsibilities.forEach(responsibility => {
+        const item = document.createElement("li");
+        item.textContent = responsibility;
+
+        responsibilities.appendChild(item);
+    });
+
+    const technologies = document.createElement("div");
+    technologies.classList.add("experience-technologies");
+
+    experience.technologies.forEach(technology => {
+        const tag = document.createElement("span");
+        tag.classList.add("technology-tag");
+        tag.textContent = technology;
+
+        technologies.appendChild(tag);
+    });
+
+    card.appendChild(role);
+    card.appendChild(company);
+    card.appendChild(details);
+    card.appendChild(responsibilities);
+    card.appendChild(technologies);
+
+    return card;
+}
+
+// Render Professional Experience
+
+function renderExperience() {
+    const container = document.querySelector("#experience-container");
+
+    container.innerHTML = "";
+
+    experiences.forEach(experience => {
+        const card = createExperienceCard(experience);
+        container.appendChild(card);
+    });
+}
+
+renderExperience();
+
 
 
 // Create Featured Project Card
