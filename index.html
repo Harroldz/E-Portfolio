@@ -185,25 +185,19 @@
     <h2>04. GitHub Activity</h2>
 
     <p class="section-description">
-        Explore my repositories and ongoing development activity,
-        retrieved directly from the GitHub API.
+        Explore my GitHub profile and development activity.
+        Contribution data is retrieved through a public contribution service.
     </p>
 
     <p id="github-status" role="status"></p>
 
     <div id="github-profile"></div>
 
-    <h3>Recent Repositories</h3>
-
-    <p id="repositories-status" role="status"></p>
-
-    <div id="github-repositories" class="repository-grid"></div>
-
-   <h3>Recent Development Activity</h3>
+    <h3>Contribution Calendar</h3>
 
     <p id="activity-status" role="status"></p>
 
-    <div id="github-activity" class="activity-feed"></div>
+    <div id="github-activity" class="contribution-card"></div>
 
 </section>
 
@@ -234,7 +228,7 @@
 
         <!-- Contact Form -->
 
-        <form id="contact-form" novalidate>
+        <form id="contact-form">
 
             <div class="form-group">
 
@@ -322,7 +316,13 @@
             <div class="business-card">
 
                 <div class="business-avatar">
-                    <span>HZ</span>
+                    <img
+                        src="assets/headshot.webp"
+                        alt="Harry Zekkas professional headshot"
+                        width="140"
+                        height="140"
+                        loading="lazy"
+                    >
                 </div>
 
                 <h3>Harry Zekkas</h3>

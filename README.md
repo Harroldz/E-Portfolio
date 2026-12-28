@@ -26,3 +26,14 @@ Make sure to add live links to projects once they are deployed
 ensure to change GitHub to have the graph instead of commits
 
 Complete About and Professional Experience section
+
+## Functional updates
+
+- Required contact fields, whitespace checks and specific validation errors.
+- Improved EmailJS and GitHub error handling.
+- Contribution calendar uses the third-party public github-contributions-api.jogruber.de service; no GitHub token is embedded. If unavailable, the site links to GitHub.
+- About and Experience sections implemented.
+- Live project links remain deferred.
+- Before deployment, test real EmailJS delivery and calendar availability; retain assets/resume.pdf.
+
+- Calendar month labels align with contribution weeks; recent repository cards removed in favor of Featured Projects.

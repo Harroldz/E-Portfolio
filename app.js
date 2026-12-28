@@ -244,6 +244,15 @@ function renderProjects() {
 
 renderProjects();
 
+// Explain GitHub request failures
+function githubErrorMessage(error, subject) {
+    if (error.status === 403 || error.status === 429) return `Unable to load ${subject}: GitHub access or rate limit reached. Try again later.`;
+    if (error.status === 404) return `Unable to load ${subject}: resource not found.`;
+    if (error.status >= 500) return `Unable to load ${subject}: GitHub service unavailable. Try again later.`;
+    if (error instanceof TypeError) return `Unable to load ${subject}: check your connection and try again.`;
+    return `Unable to load ${subject}. Please try again.`;
+}
+
 // Fetch GitHub Profile
 
 function fetchProfile() {
@@ -255,7 +264,9 @@ function fetchProfile() {
         .then(response => {
 
             if (!response.ok) {
-                throw new Error(`Request failed: ${response.status}`);
+                const error = new Error(`Request failed: ${response.status}`);
+                error.status = response.status;
+                throw error;
             }
 
             return response.json();
@@ -274,7 +285,7 @@ function fetchProfile() {
 
         .catch(error => {
 
-            githubStatus.textContent = "Unable to load GitHub profile.";
+            githubStatus.textContent = githubErrorMessage(error, "GitHub profile");
 
             console.error(error.message);
 
@@ -331,264 +342,96 @@ function renderProfile(user) {
 }
 
 
-// Repository DOM Elements
-
-const githubRepositories = document.querySelector("#github-repositories");
-const repositoriesStatus = document.querySelector("#repositories-status");
-
-// Fetch GitHub Repositories
-
-function fetchRepositories() {
-
-    repositoriesStatus.textContent = "Loading repositories...";
-
-    fetch(`${apiURL}/repos?per_page=100`)
-
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error(`Request failed: ${response.status}`);
-            }
-
-            return response.json();
-
-        })
-
-        .then(repositories => {
-
-            console.log(repositories);
-
-            repositoriesStatus.textContent = "";
-
-            renderRepositories(repositories);
-
-        })
-
-        .catch(error => {
-
-            repositoriesStatus.textContent = "Unable to load repositories.";
-
-            console.error(error.message);
-
-        });
-
-}
-
-// Render GitHub Repositories
-
-function renderRepositories(repositories) {
-
-    githubRepositories.textContent = "";
-
-    const sortedRepositories = repositories
-
-        .filter(repo => !repo.fork)
-
-        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-
-    if (sortedRepositories.length === 0) {
-
-        repositoriesStatus.textContent = "No repositories found.";
-
-        return;
-
-    }
-
-    sortedRepositories.forEach(repo => {
-
-        githubRepositories.appendChild(createRepositoryCard(repo));
-
-    });
-
-}
-
-// Create Repository Card
-
-function createRepositoryCard(repo) {
-
-    const { name, description, language,
-        stargazers_count, updated_at, html_url } = repo;
-
-    const card = document.createElement("div");
-    card.classList.add("repository-card");
-
-    const heading = document.createElement("h4");
-    heading.textContent = name;
-
-    const details = document.createElement("p");
-    details.textContent = description || "No description available.";
-    details.classList.add("repository-description");
-
-    const stats = document.createElement("p");
-    stats.classList.add("repository-stats");
-    stats.textContent = `${language || "Not specified"} | Stars: ${stargazers_count}`;
-
-    const updated = document.createElement("p");
-    updated.classList.add("repository-date");
-    updated.textContent = `Updated: ${new Date(updated_at).toLocaleDateString()}`;
-
-    const link = document.createElement("a");
-    link.textContent = "View Repository";
-    link.href = html_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    card.appendChild(heading);
-    card.appendChild(details);
-    card.appendChild(stats);
-    card.appendChild(updated);
-    card.appendChild(link);
-
-    return card;
-
-}
-
-
-// Activity DOM Elements
-
+// Contribution Calendar
 const githubActivity = document.querySelector("#github-activity");
 const activityStatus = document.querySelector("#activity-status");
 
-// Fetch GitHub Activity
-
-function fetchActivity() {
-
-    activityStatus.textContent = "Loading recent activity...";
-
-    fetch(`${apiURL}/events/public?per_page=30`)
-
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error(`Request failed: ${response.status}`);
-            }
-
-            return response.json();
-
-        })
-
-        .then(events => {
-
-            console.log(events);
-
-            activityStatus.textContent = "";
-
-            renderActivity(events);
-
-        })
-
-        .catch(error => {
-
-            activityStatus.textContent = "Unable to load recent activity.";
-
-            console.error(error.message);
-
-        });
-
+async function fetchActivity() {
+    activityStatus.textContent = "Loading contribution calendar...";
+    try {
+        const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`);
+        if (!response.ok) throw new Error(`Calendar request failed: ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data.contributions) || !data.contributions.length) throw new Error("Calendar data unavailable");
+        renderActivity(data.contributions);
+        activityStatus.textContent = "";
+    } catch (error) {
+        activityStatus.textContent = "Contribution calendar unavailable. View your contributions directly on GitHub.";
+        githubActivity.textContent = "";
+        const link = document.createElement("a");
+        link.href = `https://github.com/${username}`;
+        link.textContent = "View GitHub profile";
+        githubActivity.appendChild(link);
+        console.error(error);
+    }
 }
 
-// Render GitHub Activity
-
-function renderActivity(events) {
-
+function renderActivity(contributions) {
     githubActivity.textContent = "";
+    const days = [...contributions].sort((a, b) => a.date.localeCompare(b.date));
+    const total = days.reduce((sum, day) => sum + day.count, 0);
+    const summary = document.createElement("p");
+    summary.textContent = `${total} contributions in the past year`;
+    const scroll = document.createElement("div");
+    scroll.className = "contribution-scroll";
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "Contribution calendar, scroll horizontally if needed");
+    const grid = document.createElement("div");
+    grid.className = "contribution-grid";
+    grid.setAttribute("role", "img");
+    grid.setAttribute("aria-label", `${total} contributions over the past year. Daily activity is shown by color intensity.`);
+    const firstDay = new Date(days[0].date + "T00:00:00Z").getUTCDay();
+    for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("span"));
+    days.forEach(day => {
+        const cell = document.createElement("span");
+        cell.className = `contribution-cell level-${Math.max(0, Math.min(4, Number(day.level) || 0))}`;
+        cell.title = `${day.date}: ${day.count} contributions`;
+        grid.appendChild(cell);
+    });
+    // Align month labels with the calendar's actual week columns.
+    const months = document.createElement("div");
+    months.className = "contribution-months";
+    months.setAttribute("aria-hidden", "true");
+    const weekCount = Math.ceil((firstDay + days.length) / 7);
+    months.style.gridTemplateColumns = `repeat(${weekCount}, 12px)`;
+    let previousMonth = "";
+    let previousColumn = -4;
 
-    const recentEvents = events
-
-        .filter(event =>
-            event.type === "PushEvent" ||
-            event.type === "CreateEvent" ||
-            event.type === "PullRequestEvent" ||
-            event.type === "IssuesEvent"
-        )
-
-        .slice(0, 10);
-
-    if (recentEvents.length === 0) {
-
-        activityStatus.textContent = "No recent public development activity.";
-
-        return;
-
-    }
-
-    recentEvents.forEach(event => {
-
-        githubActivity.appendChild(createActivityCard(event));
-
+    days.forEach((day, index) => {
+        const month = day.date.slice(0, 7);
+        if (month === previousMonth) return;
+        previousMonth = month;
+        const column = Math.floor((firstDay + index) / 7) + 1;
+        // Skip partial edge months if their labels would overlap.
+        if (column - previousColumn < 3 || column > weekCount - 1) return;
+        const label = document.createElement("span");
+        label.textContent = new Date(day.date + "T00:00:00Z")
+            .toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+        label.style.gridColumn = `${column} / span 2`;
+        months.appendChild(label);
+        previousColumn = column;
     });
 
-}
-
-// Determine Event Description
-
-function getActivityDescription(event) {
-
-    if (event.type === "PushEvent") {
-        return "Pushed commits";
+    scroll.append(months, grid);
+    const legend = document.createElement("div");
+    legend.className = "contribution-legend";
+    legend.append("Less");
+    for (let i = 0; i <= 4; i++) {
+        const cell = document.createElement("span");
+        cell.className = `contribution-cell level-${i}`;
+        legend.appendChild(cell);
     }
-
-    if (event.type === "CreateEvent") {
-        return `Created a ${event.payload.ref_type || "resource"}`;
-    }
-
-    if (event.type === "PullRequestEvent") {
-        return `Pull request: ${event.payload.action}`;
-    }
-
-    if (event.type === "IssuesEvent") {
-        return `Issue: ${event.payload.action}`;
-    }
-
-    return "GitHub activity";
-
-}
-
-// Create Activity Card
-
-function createActivityCard(event) {
-
-    const { repo, created_at } = event;
-
-    const card = document.createElement("div");
-    card.classList.add("activity-card");
-
-    const indicator = document.createElement("span");
-    indicator.classList.add("activity-indicator");
-    indicator.textContent = ">";
-
-    const content = document.createElement("div");
-    content.classList.add("activity-content");
-
-    const action = document.createElement("h4");
-    action.textContent = getActivityDescription(event);
-
-    const repository = document.createElement("a");
-    repository.textContent = repo.name;
-    repository.href = `https://github.com/${repo.name}`;
-    repository.target = "_blank";
-    repository.rel = "noopener noreferrer";
-
-    const date = document.createElement("p");
-    date.classList.add("activity-date");
-
-    date.textContent = new Date(created_at).toLocaleString();
-
-    content.appendChild(action);
-    content.appendChild(repository);
-    content.appendChild(date);
-
-    card.appendChild(indicator);
-    card.appendChild(content);
-
-    return card;
-
+    legend.append("More");
+    const link = document.createElement("a");
+    link.href = `https://github.com/${username}`;
+    link.textContent = "View contributions on GitHub";
+    githubActivity.append(summary, scroll, legend, link);
 }
 
 // Initialize GitHub Integration
 
 fetchProfile();
-fetchRepositories();
 fetchActivity();
 
 
@@ -612,9 +455,9 @@ const emailServiceID = "service_yh1mf7c";
 const emailTemplateID = "template_3pmiy41";
 const emailPublicKey = "btAwO-CAsRCTy1u56";
 
-emailjs.init({
-    publicKey: emailPublicKey
-});
+if (typeof emailjs !== "undefined") {
+    emailjs.init({ publicKey: emailPublicKey });
+}
 
 const sendMessageButton = contactForm.querySelector(
     'button[type="submit"]'
@@ -710,6 +553,40 @@ clearDraftButton.addEventListener("click", clearDraft);
 
 
 
+// Validate Contact Form
+function validateContactForm() {
+    const fields = [
+        [contactName, "Full name is required."],
+        [contactCompany, "Company name is required."],
+        [contactEmail, "Email address is required."],
+        [contactMessage, "Message cannot be empty."]
+    ];
+    fields.forEach(([field]) => field.removeAttribute("aria-invalid"));
+    for (const [field, message] of fields) {
+        let error = "";
+        if (!field.value.trim()) error = message;
+        else if (field === contactEmail && !field.validity.valid) error = "Invalid email address.";
+        if (error) {
+            field.setAttribute("aria-invalid", "true");
+            contactStatus.style.color = "#ff4d4d";
+            contactStatus.textContent = `> ERROR: ${error}`;
+            field.focus();
+            return false;
+        }
+    }
+    return true;
+}
+
+function emailErrorMessage(error) {
+    const status = Number(error?.status);
+    if (status === 429) return "Too many requests. Please wait before trying again.";
+    if (status === 401 || status === 403) return "Email service authorization failed. Please contact me through LinkedIn.";
+    if (status === 400 || status === 404 || status === 422) return "Email service rejected the request. Please contact me through LinkedIn.";
+    if (status >= 500) return "Email service temporarily unavailable. Please try again later.";
+    if (!navigator.onLine || error instanceof TypeError || status === 0) return "Connection failed. Check your internet connection and try again.";
+    return "Message could not be sent. Please try again or use LinkedIn.";
+}
+
 // Send Contact Message
 
 contactForm.addEventListener("submit", event => {
@@ -717,6 +594,14 @@ contactForm.addEventListener("submit", event => {
     event.preventDefault();
 
     if (isSending) {
+        return;
+    }
+
+    if (!validateContactForm()) return;
+
+    if (typeof emailjs === "undefined") {
+        contactStatus.style.color = "#ff4d4d";
+        contactStatus.textContent = "> ERROR: Email service could not load. Refresh or use LinkedIn.";
         return;
     }
 
@@ -749,7 +634,7 @@ contactForm.addEventListener("submit", event => {
 
             contactStatus.style.color = "#ff4d4d";
             contactStatus.textContent =
-                "> TRANSMISSION FAILED. Please try again.";
+                `> TRANSMISSION FAILED: ${emailErrorMessage(error)}`;
 
             console.error("EmailJS Error:", error);
 
@@ -767,6 +652,15 @@ contactForm.addEventListener("submit", event => {
 
 });
 
+
+// Enable custom validation only after the submit handler is installed.
+contactForm.noValidate = true;
+contactForm.addEventListener("input", event => {
+    event.target.removeAttribute("aria-invalid");
+});
+contactForm.addEventListener("reset", () => {
+    [contactName, contactCompany, contactEmail, contactMessage].forEach(field => field.removeAttribute("aria-invalid"));
+});
 
 // Restore Draft on Page Load
 
