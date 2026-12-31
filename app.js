@@ -394,7 +394,7 @@ function renderActivity(contributions) {
     months.setAttribute("aria-hidden", "true");
     const weekCount = Math.ceil((firstDay + days.length) / 7);
     months.style.gridTemplateColumns = `repeat(${weekCount}, 12px)`;
-    let previousMonth = "";
+    let previousMonth = days[0].date.slice(0, 7);
     let previousColumn = -4;
 
     days.forEach((day, index) => {
