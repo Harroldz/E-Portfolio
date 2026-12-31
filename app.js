@@ -987,3 +987,4 @@ resizeHeroMatrix();
 heroObserver.observe(heroSection);
 
 window.addEventListener("resize", resizeHeroMatrix);
+
